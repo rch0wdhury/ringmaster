@@ -21,8 +21,6 @@ change before 1.0.
 
 ## Quick start
 
-On Ubuntu 24.04:
-
 ```sh
 sudo apt-get install git build-essential pkg-config liburing-dev
 git clone https://github.com/rch0wdhury/ringmaster.git
