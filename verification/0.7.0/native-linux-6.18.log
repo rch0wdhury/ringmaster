@@ -1,0 +1,71 @@
+kernel 6.18.44-fc-v5705, target /tmp/rmscratch/rm_test.2430.dat
+ok lane thresholds, hysteresis and dwell
+ok lane availability and faults
+ok sqpoll band
+ok latency-target caps
+ok batch rule and deadline
+  batch rule: worst online/optimum ratio 2.000 (bound 2)
+ok batch rule is 2-competitive on 3000 random traces
+ok spin rule is 2-competitive
+ok spin guard
+  late evaluation: cost <= 2 x optimum + n x lateness on 2000 traces (worst plain ratio 9.3)
+ok batch rule evaluated late: additive bound holds
+ok lane choice by measurement
+ok lane choice by price per core, quiet and noisy
+ok a trial ends when the answer is clear
+ok completions counted a batch at a time
+ok a change of queue depth is a change of workload
+ok latency target by exact counts
+  noisy and steady: 39 trials, 0 wins in 30000 epochs
+ok submit policy by trial
+PASS test_policy
+test_lanes on /tmp/rmscratch/rm_test.2430.dat (poll queues: no)
+  lane irq    ok: 64 writes + 64 verified reads, 44 enters
+  lane iopoll exists, but the target has no poll queues: not exercised
+  lane hybrid exists, but the target has no poll queues: not exercised
+  lane sqpoll ok: 64 writes + 64 verified reads, 9 enters
+  lane sqiopoll exists, but the target has no poll queues: not exercised
+  registered buffers usable on every exercised lane
+  64-bit user_data round-trips
+  max_inflight enforced with EBUSY, slots recycled
+  batch-or-submit defers, then submits 8 SQEs in 1 syscall
+  spin: 31 of 32 waits ended while spinning, none slept (deferred task work: yes)
+  submit and wait: 8 system calls for 8 rounds with nothing in flight
+  AUTO: 8 requests refused by a polled lane, all completed on irq, none failed
+  PINNED: the same refusal is returned as -EOPNOTSUPP
+PASS test_lanes
+test_integrity cycle  on /tmp/rmscratch/rm_test.2430.dat: 22048 requests, qd 32
+  irq      11058 completed,    1513 enters,      0 spins,      0 sleeps
+  sqpoll   10990 completed,     306 enters,      0 spins,      0 sleeps
+  route changes 227, rerouted 0, deferred submits 172, p99 <= 4194 us
+PASS test_integrity cycle
+test_integrity auto   on /tmp/rmscratch/rm_test.2430.dat: 22048 requests, qd 32, calibrated 112409 IOPS
+  irq      20186 completed,   14054 enters,      0 spins,      0 sleeps
+  hybrid    1862 completed,     186 enters,      0 spins,      0 sleeps
+  route changes 2, rerouted 26, deferred submits 12300, p99 <= 2097 us
+PASS test_integrity auto
+test_integrity probe  on /tmp/rmscratch/rm_test.2430.dat: 22048 requests, qd 32, calibrated 100941 IOPS
+  irq      12924 completed,    1703 enters,      0 spins,      0 sleeps
+  iopoll     868 completed,     175 enters,      0 spins,      0 sleeps
+  hybrid     190 completed,      14 enters,      0 spins,      0 sleeps
+  sqpoll    8066 completed,     292 enters,      0 spins,      0 sleeps
+  route changes 43, rerouted 32, deferred submits 530, p99 <= 4194 us
+  25 trials, 8 changed the home lane
+PASS test_integrity probe
+test_integrity irq    on /tmp/rmscratch/rm_test.2430.dat: 22048 requests, qd 32
+  irq      22048 completed,    2773 enters,      0 spins,      0 sleeps
+  route changes 0, rerouted 0, deferred submits 413, p99 <= 2097 us
+PASS test_integrity irq
+SKIP test_integrity iopoll: /tmp/rmscratch/rm_test.2430.dat has no poll queues
+SKIP test_integrity hybrid: /tmp/rmscratch/rm_test.2430.dat has no poll queues
+test_integrity sqpoll on /tmp/rmscratch/rm_test.2430.dat: 22048 requests, qd 32
+  sqpoll   22048 completed,    1118 enters,      0 spins,      0 sleeps
+  route changes 1, rerouted 0, deferred submits 0, p99 <= 1048 us
+PASS test_integrity sqpoll
+SKIP test_integrity sqiopoll: /tmp/rmscratch/rm_test.2430.dat has no poll queues
+test_integrity sqpoll on /tmp/rmscratch/rm_test.2430.dat: 52048 requests, qd 1
+  sqpoll   52048 completed,   52047 enters,      0 spins,      0 sleeps
+  route changes 1, rerouted 0, deferred submits 0, p99 <= 262 us
+PASS test_integrity sqpoll
+SKIP test_integrity sqiopoll: /tmp/rmscratch/rm_test.2430.dat has no poll queues
+SUMMARY kernel=6.18.44-fc-v5705 pass=8 fail=0 skip=4

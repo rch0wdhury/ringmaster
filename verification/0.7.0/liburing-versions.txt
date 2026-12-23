@@ -1,0 +1,10 @@
+Ringmaster 0.7.0 built against liburing release tags with
+make LIBURING_DIR=<tree>, then scripts/run_tests.sh on a scratch file
+(Linux 6.18, no poll queues, so 4 of the 12 runs are skipped).
+
+liburing 2.1    does not build: struct io_uring_sq has no member ring_mask
+liburing 2.2    does not build: the same
+liburing 2.3    builds, 0 warnings; pass=8 fail=0 skip=4
+liburing 2.4    builds, 0 warnings; pass=8 fail=0 skip=4
+liburing 2.5    builds, 0 warnings; pass=8 fail=0 skip=4   (Ubuntu 24.04 package)
+liburing 2.15   builds, 0 warnings; pass=8 fail=0 skip=4

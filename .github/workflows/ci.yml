@@ -1,0 +1,25 @@
+name: ci
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install liburing
+        run: sudo apt-get update && sudo apt-get install -y liburing-dev pkg-config
+      - name: Build
+        run: make CFLAGS="-O2 -g -Werror"
+      - name: Test
+        run: make check
+
+  sanitizers:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install liburing
+        run: sudo apt-get update && sudo apt-get install -y liburing-dev pkg-config
+      - name: Build with AddressSanitizer and UndefinedBehaviorSanitizer
+        run: make BUILD=build-asan CFLAGS="-O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer"
+      - name: Test
+        run: make check BUILD=build-asan
