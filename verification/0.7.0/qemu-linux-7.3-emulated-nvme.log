@@ -1,0 +1,207 @@
+RM-VM-BEGIN kernel=7.3.10
+RM-VM-DISK nvme0n1 io_poll=1
+RM-VM-DISK vda io_poll=0
+kernel 7.3.10, target /dev/nvme0n1
+ok lane thresholds, hysteresis and dwell
+ok lane availability and faults
+ok sqpoll band
+ok latency-target caps
+ok batch rule and deadline
+  batch rule: worst online/optimum ratio 2.000 (bound 2)
+ok batch rule is 2-competitive on 3000 random traces
+ok spin rule is 2-competitive
+ok spin guard
+  late evaluation: cost <= 2 x optimum + n x lateness on 2000 traces (worst plain ratio 9.3)
+ok batch rule evaluated late: additive bound holds
+ok lane choice by measurement
+ok lane choice by price per core, quiet and noisy
+ok a trial ends when the answer is clear
+ok completions counted a batch at a time
+ok a change of queue depth is a change of workload
+ok latency target by exact counts
+  noisy and steady: 39 trials, 0 wins in 30000 epochs
+ok submit policy by trial
+PASS test_policy
+test_lanes on /dev/nvme0n1 (poll queues: yes)
+  lane irq    ok: 64 writes + 64 verified reads, 22 enters
+  lane iopoll ok: 64 writes + 64 verified reads, 24 enters
+  lane hybrid ok: 64 writes + 64 verified reads, 10 enters
+  lane sqpoll ok: 64 writes + 64 verified reads, 9 enters
+  lane sqiopoll ok: 64 writes + 64 verified reads, 9 enters
+  registered buffers usable on every exercised lane
+  64-bit user_data round-trips
+  max_inflight enforced with EBUSY, slots recycled
+  batch-or-submit defers, then submits 8 SQEs in 1 syscall
+  spin: 32 of 32 waits ended while spinning, none slept (deferred task work: yes)
+  submit and wait: 9 system calls for 8 rounds with nothing in flight
+  AUTO: 8 requests refused by a polled lane, all completed on irq, none failed
+  PINNED: the same refusal is returned as -EOPNOTSUPP
+PASS test_lanes
+test_integrity cycle  on /dev/nvme0n1: 14048 requests, qd 16
+  irq       2813 completed,     514 enters,      0 spins,      0 sleeps
+  iopoll    2813 completed,    1101 enters,      0 spins,      0 sleeps
+  hybrid    2813 completed,     204 enters,      0 spins,      0 sleeps
+  sqpoll    2813 completed,     226 enters,      0 spins,      0 sleeps
+  sqiopoll    2796 completed,     204 enters,      0 spins,      0 sleeps
+  route changes 144, rerouted 0, deferred submits 299, p99 <= 16777 us
+PASS test_integrity cycle
+test_integrity auto   on /dev/nvme0n1: 14048 requests, qd 16, calibrated 21845 IOPS
+  irq       6162 completed,   11964 enters,      0 spins,      0 sleeps
+  hybrid    7886 completed,     509 enters,      0 spins,      0 sleeps
+  route changes 8, rerouted 0, deferred submits 1547, p99 <= 2097 us
+PASS test_integrity auto
+test_integrity probe  on /dev/nvme0n1: 14048 requests, qd 16, calibrated 18631 IOPS
+  irq       3434 completed,     549 enters,      0 spins,      0 sleeps
+  iopoll    1840 completed,     383 enters,      0 spins,      0 sleeps
+  hybrid    4233 completed,     269 enters,      0 spins,      0 sleeps
+  sqpoll    2269 completed,     151 enters,      0 spins,      0 sleeps
+  sqiopoll    2272 completed,     153 enters,      0 spins,      0 sleeps
+  route changes 55, rerouted 0, deferred submits 238, p99 <= 8388 us
+  32 trials, 10 changed the home lane
+PASS test_integrity probe
+test_integrity irq    on /dev/nvme0n1: 14048 requests, qd 16
+  irq      14048 completed,    2763 enters,      0 spins,      0 sleeps
+  route changes 0, rerouted 0, deferred submits 367, p99 <= 2097 us
+PASS test_integrity irq
+test_integrity iopoll on /dev/nvme0n1: 14048 requests, qd 16
+  iopoll   14048 completed,    2859 enters,      0 spins,      0 sleeps
+  route changes 1, rerouted 0, deferred submits 472, p99 <= 2097 us
+PASS test_integrity iopoll
+test_integrity hybrid on /dev/nvme0n1: 14048 requests, qd 16
+  hybrid   14048 completed,     892 enters,      0 spins,      0 sleeps
+  route changes 1, rerouted 0, deferred submits 624, p99 <= 2097 us
+PASS test_integrity hybrid
+test_integrity sqpoll on /dev/nvme0n1: 14048 requests, qd 16
+  sqpoll   14048 completed,     890 enters,      0 spins,      0 sleeps
+  route changes 1, rerouted 0, deferred submits 0, p99 <= 2097 us
+PASS test_integrity sqpoll
+test_integrity sqiopoll on /dev/nvme0n1: 14048 requests, qd 16
+  sqiopoll   14048 completed,     895 enters,      0 spins,      0 sleeps
+  route changes 1, rerouted 0, deferred submits 0, p99 <= 1048 us
+PASS test_integrity sqiopoll
+test_integrity sqpoll on /dev/nvme0n1: 52048 requests, qd 1
+  sqpoll   52048 completed,   52047 enters,      0 spins,      0 sleeps
+  route changes 1, rerouted 0, deferred submits 0, p99 <= 524 us
+PASS test_integrity sqpoll
+test_integrity sqiopoll on /dev/nvme0n1: 52048 requests, qd 1
+  sqiopoll   52048 completed,   52035 enters,      0 spins,      0 sleeps
+  route changes 1, rerouted 0, deferred submits 0, p99 <= 524 us
+PASS test_integrity sqiopoll
+SUMMARY kernel=7.3.10 pass=12 fail=0 skip=0
+RM-VM-RESULT nvme exit=0
+  23325 IOPS, p50 <= 688.1 us, p99 <= 1310.7 us
+  0.065 syscalls and 22.20 us of CPU per I/O, 0.52 cores
+  waits: 0 ended while spinning, 0 slept
+  batch rule: 2930 submits, on average 3314 ns after their deadline (worst 34145 ns)
+  lanes: 1 changes, 0 trials (0 won), 0 rerouted
+  irq      777 completed
+  hybrid   45883 completed
+RM-VM-RESULT bench-thresholds exit=0
+  27456 IOPS, p50 <= 507.9 us, p99 <= 2621.4 us
+  0.342 syscalls and 36.62 us of CPU per I/O, 1.01 cores
+  waits: 0 ended while spinning, 0 slept
+  batch rule: 32613 submits, on average 933 ns after their deadline (worst 47222 ns)
+  lanes: 17 changes, 9 trials (1 won), 0 rerouted
+  irq      16828 completed
+  iopoll   86348 completed
+  hybrid   3133 completed
+  sqpoll   2572 completed
+  sqiopoll 1018 completed
+RM-VM-RESULT bench-trials exit=0
+RM-VM-RESULT bench-liburing exit=0
+RM-VM-RESULT bench-hybrid exit=0
+RM-VM-RESULT bench-sqiopoll exit=0
+RM-VM-RESULT bench-depth-price exit=0 trace=488
+RM-VM-RESULT bench-depth-klanes exit=0 trace=488
+RM-VM-RESULT bench-depth-margins exit=0 trace=491
+RM-VM-RESULT bench-depth-fixed exit=0 trace=478
+RM-VM-RESULT bench-depth-unreg exit=0 trace=488
+RM-VM-RESULT bench-depth-rateonly exit=0 trace=487
+RM-VM-RESULT bench-depth-liburing-unreg exit=0 trace=487
+RM-VM-RESULT bench-depth-liburing-each exit=0 trace=487
+RM-VM-RESULT bench-depth-rule exit=0 trace=490
+RM-VM-RESULT bench-depth-lazy exit=0 trace=485
+RM-VM-RESULT bench-depth-spin exit=0 trace=486
+RM-VM-RESULT bench-depth-irq exit=0 trace=486
+RM-VM-RESULT bench-depth-irq-rule exit=0 trace=489
+RM-VM-RESULT bench-depth-iopoll exit=0 trace=485
+RM-VM-RESULT bench-depth-sqpoll exit=0 trace=471
+RM-VM-RESULT thresh-table exit=0 trace=479
+RM-VM-RESULT thresh-iopoll exit=0 trace=480
+RM-VM-RESULT thresh-hybrid exit=0 trace=479
+RM-VM-RESULT thresh-unreg exit=0 trace=474
+  32364 tx/s, 0.49 page faults per tx, 15714 IOPS
+  tx latency p50 <= 163.8 us, p99 <= 4980.7 us; 31.05 us of CPU per tx, 1.00 cores
+  lanes: 9 changes, 5 trials (2 won), 0 rerouted
+  verify: 0 wrong pages
+RM-VM-RESULT bufmgr exit=0
+kernel 7.3.10, target /dev/vda
+ok lane thresholds, hysteresis and dwell
+ok lane availability and faults
+ok sqpoll band
+ok latency-target caps
+ok batch rule and deadline
+  batch rule: worst online/optimum ratio 2.000 (bound 2)
+ok batch rule is 2-competitive on 3000 random traces
+ok spin rule is 2-competitive
+ok spin guard
+  late evaluation: cost <= 2 x optimum + n x lateness on 2000 traces (worst plain ratio 9.3)
+ok batch rule evaluated late: additive bound holds
+ok lane choice by measurement
+ok lane choice by price per core, quiet and noisy
+ok a trial ends when the answer is clear
+ok completions counted a batch at a time
+ok a change of queue depth is a change of workload
+ok latency target by exact counts
+  noisy and steady: 39 trials, 0 wins in 30000 epochs
+ok submit policy by trial
+PASS test_policy
+test_lanes on /dev/vda (poll queues: no)
+  lane irq    ok: 64 writes + 64 verified reads, 24 enters
+  lane iopoll exists, but the target has no poll queues: not exercised
+  lane hybrid exists, but the target has no poll queues: not exercised
+  lane sqpoll ok: 64 writes + 64 verified reads, 9 enters
+  lane sqiopoll exists, but the target has no poll queues: not exercised
+  registered buffers usable on every exercised lane
+  64-bit user_data round-trips
+  max_inflight enforced with EBUSY, slots recycled
+  batch-or-submit defers, then submits 8 SQEs in 1 syscall
+  spin: 31 of 32 waits ended while spinning, none slept (deferred task work: yes)
+  submit and wait: 9 system calls for 8 rounds with nothing in flight
+  AUTO: 8 requests refused by a polled lane, all completed on irq, none failed
+  PINNED: the same refusal is returned as -EOPNOTSUPP
+PASS test_lanes
+test_integrity cycle  on /dev/vda: 14048 requests, qd 16
+  irq       7064 completed,    1061 enters,      0 spins,      0 sleeps
+  sqpoll    6984 completed,     432 enters,      0 spins,      0 sleeps
+  route changes 144, rerouted 0, deferred submits 15, p99 <= 8388 us
+PASS test_integrity cycle
+test_integrity auto   on /dev/vda: 14048 requests, qd 16, calibrated 20438 IOPS
+  irq      14048 completed,   13556 enters,      0 spins,      0 sleeps
+  route changes 2, rerouted 15, deferred submits 1692, p99 <= 2097 us
+PASS test_integrity auto
+test_integrity probe  on /dev/vda: 14048 requests, qd 16, calibrated 32152 IOPS
+  irq      13232 completed,    1850 enters,      0 spins,      0 sleeps
+  sqpoll     816 completed,      73 enters,      0 spins,      0 sleeps
+  route changes 40, rerouted 16, deferred submits 686, p99 <= 8388 us
+  19 trials, 0 changed the home lane
+PASS test_integrity probe
+test_integrity irq    on /dev/vda: 14048 requests, qd 16
+  irq      14048 completed,    2774 enters,      0 spins,      0 sleeps
+  route changes 0, rerouted 0, deferred submits 272, p99 <= 2097 us
+PASS test_integrity irq
+SKIP test_integrity iopoll: /dev/vda has no poll queues
+SKIP test_integrity hybrid: /dev/vda has no poll queues
+test_integrity sqpoll on /dev/vda: 14048 requests, qd 16
+  sqpoll   14048 completed,     892 enters,      0 spins,      0 sleeps
+  route changes 1, rerouted 0, deferred submits 0, p99 <= 2097 us
+PASS test_integrity sqpoll
+SKIP test_integrity sqiopoll: /dev/vda has no poll queues
+test_integrity sqpoll on /dev/vda: 52048 requests, qd 1
+  sqpoll   52048 completed,   52048 enters,      0 spins,      0 sleeps
+  route changes 1, rerouted 0, deferred submits 0, p99 <= 524 us
+PASS test_integrity sqpoll
+SKIP test_integrity sqiopoll: /dev/vda has no poll queues
+SUMMARY kernel=7.3.10 pass=8 fail=0 skip=4
+RM-VM-RESULT virtio exit=0
+RM-VM-END

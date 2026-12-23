@@ -1,0 +1,10 @@
+prefix=@PREFIX@
+libdir=${prefix}/lib
+includedir=${prefix}/include
+
+Name: ringmaster
+Description: Online control of io_uring submission and completion modes
+Version: @VERSION@
+Requires: liburing >= 2.3
+Libs: -L${libdir} -lringmaster
+Cflags: -I${includedir}

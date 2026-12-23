@@ -1,0 +1,78 @@
+#!/bin/busybox sh
+# SPDX-License-Identifier: MIT
+# PID 1 inside the test VM: run the Ringmaster tests on the emulated NVMe
+# drive (which has poll queues) and on a virtio disk (which has none).
+/bin/busybox --install -s /bin
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+mount -t devtmpfs dev /dev 2>/dev/null
+export RM_TEST_OPS=${RM_TEST_OPS:-12000} RM_TEST_QD=${RM_TEST_QD:-16}
+
+echo "RM-VM-BEGIN kernel=$(uname -r)"
+for d in nvme0n1 vda; do
+	[ -b /dev/$d ] && echo "RM-VM-DISK $d io_poll=$(cat /sys/block/$d/queue/io_poll)"
+done
+
+if [ -b /dev/nvme0n1 ]; then
+	sh /rm/run_tests.sh /rm /dev/nvme0n1
+	echo "RM-VM-RESULT nvme exit=$?"
+	/rm/rm_bench -f /dev/nvme0n1 -m auto -R -t 2 -d 16 -H 2000 -L 500
+	echo "RM-VM-RESULT bench-thresholds exit=$?"
+	/rm/rm_bench -f /dev/nvme0n1 -m auto -A sqpoll,sqiopoll -I -t 4 -d 16
+	echo "RM-VM-RESULT bench-trials exit=$?"
+	for m in liburing hybrid sqiopoll; do
+		/rm/rm_bench -f /dev/nvme0n1 -m $m -t 1 -d 16 -j
+		echo "RM-VM-RESULT bench-$m exit=$?"
+	done
+	# A schedule that changes depth: the controller with the price rule
+	# and the submit policy by trial (0.5), with the kernel-thread lanes,
+	# with the fixed margins, with each submit policy fixed, with the spin
+	# switched on, and two pinned modes. The exit status is the
+	# benchmark's own, not that of the pipe.
+	S="0:1:q4,0:1:q32,2000:1:q32,0:1:b1:q32,0:1:q4"
+	mkdir -p /tmp
+	depth() {	# name mode [flags]
+		name=$1; mode=$2; shift 2
+		out=$(/rm/rm_bench -f /dev/nvme0n1 -m "$mode" -I -d 4 -S "$S" -N "$name" -E /tmp/trace.txt "$@" -j)
+		rc=$?
+		echo "$out" | tail -1
+		echo "RM-VM-RESULT bench-depth-$name exit=$rc trace=$(wc -l < /tmp/trace.txt 2>/dev/null)"
+	}
+	depth price auto
+	depth klanes auto -A sqpoll,sqiopoll
+	depth margins auto -p 0
+	depth fixed auto -F -A sqpoll,sqiopoll
+	depth unreg auto -U -A sqpoll,sqiopoll
+	depth rateonly auto -X -q 10
+	depth liburing-unreg liburing -B 32 -U
+	depth liburing-each liburing -B 1
+	depth rule auto -Z 0
+	depth lazy auto -Z 2
+	depth spin auto -W 5000
+	depth irq irq
+	depth irq-rule irq -Z 0
+	depth iopoll iopoll
+	depth sqpoll sqpoll
+	# The threshold baseline (rm_thresh): its table acting on the same
+	# schedule, each polled lane held, and ordinary I/O.
+	thr() {	# name [flags]
+		name=$1; shift
+		out=$(/rm/rm_thresh -f /dev/nvme0n1 -I -d 4 -S "$S" -N "$name" -E /tmp/trace.txt "$@" -j)
+		rc=$?
+		echo "$out" | tail -1
+		echo "RM-VM-RESULT thresh-$name exit=$rc trace=$(wc -l < /tmp/trace.txt 2>/dev/null)"
+	}
+	thr table -x poll=16,lazy=16,busy=25,spoll=16,slane=hybrid,slazy=1
+	thr iopoll -x poll=1,lane=iopoll,lazy=0,busy=0
+	thr hybrid -x poll=1,lane=hybrid,lazy=1,busy=0
+	thr unreg -U -x poll=16,lane=hybrid,lazy=16,busy=25,spoll=1,slane=iopoll,slazy=0
+	/rm/rm_bufmgr -f /dev/nvme0n1 -p 256 -x 16 -P -V -m auto \
+		-A sqpoll,sqiopoll -S 4:1,4-0.5:1,0.5:1,4s:1
+	echo "RM-VM-RESULT bufmgr exit=$?"
+fi
+if [ -b /dev/vda ]; then
+	sh /rm/run_tests.sh /rm /dev/vda
+	echo "RM-VM-RESULT virtio exit=$?"
+fi
+echo "RM-VM-END"
+reboot -f

@@ -1,0 +1,87 @@
+kernel 7.0.0-44-generic, target /dev/nvme1n1p1
+ok lane thresholds, hysteresis and dwell
+ok lane availability and faults
+ok sqpoll band
+ok latency-target caps
+ok batch rule and deadline
+  batch rule: worst online/optimum ratio 2.000 (bound 2)
+ok batch rule is 2-competitive on 3000 random traces
+ok spin rule is 2-competitive
+ok spin guard
+  late evaluation: cost <= 2 x optimum + n x lateness on 2000 traces (worst plain ratio 9.3)
+ok batch rule evaluated late: additive bound holds
+ok lane choice by measurement
+ok lane choice by price per core, quiet and noisy
+ok a trial ends when the answer is clear
+ok completions counted a batch at a time
+ok a change of queue depth is a change of workload
+ok latency target by exact counts
+  noisy and steady: 39 trials, 0 wins in 30000 epochs
+ok submit policy by trial
+PASS test_policy
+test_lanes on /dev/nvme1n1p1 (poll queues: yes)
+  lane irq    ok: 64 writes + 64 verified reads, 24 enters
+  lane iopoll ok: 64 writes + 64 verified reads, 24 enters
+  lane hybrid ok: 64 writes + 64 verified reads, 16 enters
+  lane sqpoll ok: 64 writes + 64 verified reads, 9 enters
+  lane sqiopoll ok: 64 writes + 64 verified reads, 9 enters
+  registered buffers usable on every exercised lane
+  64-bit user_data round-trips
+  max_inflight enforced with EBUSY, slots recycled
+  batch-or-submit defers, then submits 8 SQEs in 1 syscall
+  spin: 32 of 32 waits ended while spinning, none slept (deferred task work: yes)
+  submit and wait: 8 system calls for 8 rounds with nothing in flight
+  AUTO: 8 requests refused by a polled lane, all completed on irq, none failed
+  PINNED: the same refusal is returned as -EOPNOTSUPP
+PASS test_lanes
+test_integrity cycle  on /dev/nvme1n1p1: 22048 requests, qd 32
+  irq       4462 completed,    2375 enters,      0 spins,      0 sleeps
+  iopoll    4462 completed,    5457 enters,      0 spins,      0 sleeps
+  hybrid    4394 completed,    9006 enters,      0 spins,      0 sleeps
+  sqpoll    4365 completed,     365 enters,      0 spins,      0 sleeps
+  sqiopoll    4365 completed,     345 enters,      0 spins,      0 sleeps
+  route changes 227, rerouted 0, deferred submits 2208, p99 <= 524 us
+PASS test_integrity cycle
+test_integrity auto   on /dev/nvme1n1p1: 22048 requests, qd 32, calibrated 323290 IOPS
+  irq      11654 completed,   13328 enters,      0 spins,      0 sleeps
+  hybrid   10394 completed,    3221 enters,      0 spins,      0 sleeps
+  route changes 14, rerouted 0, deferred submits 13869, p99 <= 524 us
+PASS test_integrity auto
+test_integrity probe  on /dev/nvme1n1p1: 22048 requests, qd 32, calibrated 341452 IOPS
+  irq       5353 completed,    1635 enters,      0 spins,      0 sleeps
+  iopoll    6554 completed,    6674 enters,      0 spins,      0 sleeps
+  hybrid    5843 completed,    3921 enters,      0 spins,      0 sleeps
+  sqpoll    1767 completed,     341 enters,      0 spins,      0 sleeps
+  sqiopoll    2531 completed,     650 enters,      0 spins,      0 sleeps
+  route changes 36, rerouted 0, deferred submits 3353, p99 <= 524 us
+  20 trials, 4 changed the home lane
+PASS test_integrity probe
+test_integrity irq    on /dev/nvme1n1p1: 22048 requests, qd 32
+  irq      22048 completed,    8032 enters,      0 spins,      0 sleeps
+  route changes 0, rerouted 0, deferred submits 2994, p99 <= 524 us
+PASS test_integrity irq
+test_integrity iopoll on /dev/nvme1n1p1: 22048 requests, qd 32
+  iopoll   22048 completed,   14208 enters,      0 spins,      0 sleeps
+  route changes 1, rerouted 0, deferred submits 5201, p99 <= 524 us
+PASS test_integrity iopoll
+test_integrity hybrid on /dev/nvme1n1p1: 22048 requests, qd 32
+  hybrid   22048 completed,    7799 enters,      0 spins,      0 sleeps
+  route changes 1, rerouted 0, deferred submits 3101, p99 <= 524 us
+PASS test_integrity hybrid
+test_integrity sqpoll on /dev/nvme1n1p1: 22048 requests, qd 32
+  sqpoll   22048 completed,    5605 enters,      0 spins,      0 sleeps
+  route changes 1, rerouted 0, deferred submits 0, p99 <= 524 us
+PASS test_integrity sqpoll
+test_integrity sqiopoll on /dev/nvme1n1p1: 22048 requests, qd 32
+  sqiopoll   22048 completed,    6484 enters,      0 spins,      0 sleeps
+  route changes 1, rerouted 0, deferred submits 0, p99 <= 524 us
+PASS test_integrity sqiopoll
+test_integrity sqpoll on /dev/nvme1n1p1: 52048 requests, qd 1
+  sqpoll   52048 completed,   52049 enters,      0 spins,      0 sleeps
+  route changes 1, rerouted 0, deferred submits 0, p99 <= 131 us
+PASS test_integrity sqpoll
+test_integrity sqiopoll on /dev/nvme1n1p1: 52048 requests, qd 1
+  sqiopoll   52048 completed,   52049 enters,      0 spins,      0 sleeps
+  route changes 1, rerouted 0, deferred submits 0, p99 <= 131 us
+PASS test_integrity sqiopoll
+SUMMARY kernel=7.0.0-44-generic pass=12 fail=0 skip=0

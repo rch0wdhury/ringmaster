@@ -1,0 +1,9 @@
+build*/
+*.o
+*.a
+# results of the run scripts
+/r7/
+/s7/
+/r7*.tar.gz
+/s7*.tar.gz
+/tests*.log
